@@ -1,39 +1,146 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PickaxeHit : MonoBehaviour
 {
-    [SerializeField] private Animator animator;
+    private enum State { Idle, Charging, Swinging, Returning }
+    private State state = State.Idle;
 
-    // Cache parameter hashes for better performance
-    private static readonly int IsChargingHash = Animator.StringToHash("IsCharging");
-    private static readonly int HitHash = Animator.StringToHash("Hit");
+    public float hold;
+    public float maxChargeTime = 3f;
+    public float minChargeTime = 1f;
+    public float midChargeTime = 2f;
+    public float damage;
+
+
+    public float minDamage = 1f;
+    public float midDamage = 2f;
+    public float maxDamage = 5f;
+
+    public Vector3 chargeAngle;
+    public Vector3 hitAngle;
+    private Quaternion restRotation;
+    public float swingSpeed = 600f;
+    public float returnSpeed = 600f;
+
+    public Transform cam;
+    public float range;
+    public LayerMask mineableLayers;
+    RaycastHit hit;
+
+
+    private void Start()
+    {
+        restRotation = transform.localRotation;
+
+    }
+
+
+    private void Update()
+    {
+
+        float t = Mathf.InverseLerp(minChargeTime, maxChargeTime, hold);
+
+
+        if (state == State.Charging)
+        {
+            hold += Time.deltaTime;
+            hold = Mathf.Min(hold, maxChargeTime);
+            Debug.Log("hold: " + hold);
+            transform.localRotation = Quaternion.Lerp(restRotation, Quaternion.Euler(chargeAngle), t);
+        }
+
+        if (state == State.Swinging)
+        {
+            transform.localRotation = Quaternion.RotateTowards(
+                transform.localRotation,
+                Quaternion.Euler(hitAngle),
+                swingSpeed * Time.deltaTime);
+
+            if (Quaternion.Angle(transform.localRotation, Quaternion.Euler(hitAngle)) < 1f)
+            {
+                Debug.Log("Osuma!");
+                state = State.Returning;
+            }
+        }
+        if (state == State.Returning)
+        {
+            transform.localRotation = Quaternion.RotateTowards(
+                transform.localRotation, (restRotation),
+                returnSpeed * Time.deltaTime);
+            if (Quaternion.Angle(transform.localRotation, restRotation) < 1f)
+            {
+                Debug.Log("Returned");
+                state = State.Idle;
+            }
+        }
+
+    }
 
     public void OnHoldAttack(InputAction.CallbackContext context)
     {
         if (context.started)
         {
-            // Starts the charge/wind-up animation
-            animator.SetBool(IsChargingHash, true);
+            if (state == State.Idle)
+            {
+                state = State.Charging;
+                hold = 0f;
+                Debug.Log("Tila: " + state);
+            }
         }
-        else if (context.performed)
+
+
+
+        if (context.canceled)
         {
-            // Hold time reached: stop charging and play the hit animation
-            animator.SetBool(IsChargingHash, false);
-            animator.SetTrigger(HitHash);
-            PerformHit();
-        }
-        else if (context.canceled)
-        {
-            // Released early: cancel the charge animation
-            animator.SetBool(IsChargingHash, false);
+
+            if (hold >= midChargeTime)
+            {
+
+                damage = maxDamage;
+                Debug.Log("Damage: " + damage);
+            }
+
+            else if (hold >= minChargeTime)
+            {
+
+                damage = midDamage;
+                Debug.Log("Damage: " + damage);
+            }
+
+            else if (hold <= minChargeTime)
+            {
+
+                damage = minDamage;
+                Debug.Log("Damage: " + damage);
+            }
+
+
+
+            if (state == State.Charging)
+            {
+                state = State.Swinging;
+                Debug.Log("Tila: " + state);
+            }
         }
     }
 
-    private void PerformHit()
+    public void performHit()
     {
-        // Trigger your hitbox, raycast, or sound effects here
+        if (Physics.Raycast(cam.position, cam.forward, out hit, range, mineableLayers))
+        {
+            Rock rock = hit.collider.GetComponent<Rock>();
+
+            if (rock != null)
+            {
+                // kutsu rockin TakeDamage ja anna damage
+            }
+        }
     }
 }
+
+    
+
 
 
