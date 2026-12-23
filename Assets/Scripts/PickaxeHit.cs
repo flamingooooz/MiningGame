@@ -29,6 +29,7 @@ public class PickaxeHit : MonoBehaviour
     public LayerMask mineableLayers;
     RaycastHit hit;
 
+    private Rock rock;
 
     private void Start()
     {
@@ -60,6 +61,7 @@ public class PickaxeHit : MonoBehaviour
 
             if (Quaternion.Angle(transform.localRotation, Quaternion.Euler(hitAngle)) < 1f)
             {
+                performHit();
                 Debug.Log("Osuma!");
                 state = State.Returning;
             }
@@ -76,10 +78,14 @@ public class PickaxeHit : MonoBehaviour
             }
         }
 
+      
+
     }
 
     public void OnHoldAttack(InputAction.CallbackContext context)
     {
+        if (SellNpc.MenuOpen && state == State.Idle) return;
+
         if (context.started)
         {
             if (state == State.Idle)
@@ -128,15 +134,24 @@ public class PickaxeHit : MonoBehaviour
 
     public void performHit()
     {
-        if (Physics.Raycast(cam.position, cam.forward, out hit, range, mineableLayers))
-        {
-            Rock rock = hit.collider.GetComponent<Rock>();
+        Debug.DrawRay(cam.position, cam.forward * range, Color.red, 2f);
 
-            if (rock != null)
-            {
-                // kutsu rockin TakeDamage ja anna damage
-            }
+        if (!Physics.Raycast(cam.position, cam.forward, out hit, range, mineableLayers))
+        {
+            Debug.Log("Raycast ei osunut mihinkään. range = " + range);
+            return;
         }
+
+        Debug.Log("Osuttiin: " + hit.collider.name);
+        Rock rock = hit.collider.GetComponentInParent<Rock>();
+
+        if (rock == null)
+        {
+            Debug.Log("Osutulta objektilta puuttuu Rock-skripti");
+            return;
+        }
+
+        rock.TakeDamage(damage);
     }
 }
 
