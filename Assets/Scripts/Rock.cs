@@ -3,14 +3,17 @@ using UnityEngine;
 public class Rock : MonoBehaviour
 {
     public float health = 10f;
-    public PickaxeHit pickaxeHit;
+    public OreKind oreKind;
 
     public void TakeDamage(float amount)
     {
-        health = health - pickaxeHit.damage;
+        health -= amount;
         Debug.Log("Health: " + health);
+
         if (health <= 0)
         {
+            int count = Random.Range(1, 4);
+            Inventory.Instance.AddOre(oreKind, count);
             Destroy(gameObject);
         }
     }
