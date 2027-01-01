@@ -10,8 +10,8 @@ public class Audiomanager : MonoBehaviour
 
     public AudioClip hit;
     public AudioClip charge;
-
-
+    public AudioClip destroyed;
+    public AudioClip sell;
 
 
 
@@ -66,6 +66,21 @@ public class Audiomanager : MonoBehaviour
     public void PlayHit()
     {
         PlaySFX(hit);
+    }
+
+    public void PlayDestroyed()
+    {
+        PlaySFX(destroyed);
+    }
+
+    public void StopCharge()
+    {
+        sfxSource.Stop();
+    }
+
+    public void PlaySell()
+    {
+        PlaySFX(sell);
     }
 
 }

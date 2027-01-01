@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class PickaxeHit : MonoBehaviour
 {
@@ -12,7 +13,7 @@ public class PickaxeHit : MonoBehaviour
     public float minChargeTime = 1f;
     public float midChargeTime = 2f;
     public float damage;
-
+    public Image chargeBar;
 
     public float minDamage = 1f;
     public float midDamage = 2f;
@@ -62,7 +63,6 @@ public class PickaxeHit : MonoBehaviour
             if (Quaternion.Angle(transform.localRotation, Quaternion.Euler(hitAngle)) < 1f)
             {
                 performHit();
-                Debug.Log("Osuma!");
                 state = State.Returning;
             }
         }
@@ -73,12 +73,20 @@ public class PickaxeHit : MonoBehaviour
                 returnSpeed * Time.deltaTime);
             if (Quaternion.Angle(transform.localRotation, restRotation) < 1f)
             {
-                Debug.Log("Returned");
                 state = State.Idle;
             }
         }
 
-      
+        if (state == State.Charging)
+        {
+            chargeBar.fillAmount = hold / maxChargeTime;
+            Audiomanager.Instance.PlayCharge();
+        }
+        else
+        {
+            chargeBar.fillAmount = 0f;
+        }
+
 
     }
 
@@ -92,7 +100,6 @@ public class PickaxeHit : MonoBehaviour
             {
                 state = State.Charging;
                 hold = 0f;
-                Debug.Log("Tila: " + state);
             }
         }
 
@@ -100,6 +107,7 @@ public class PickaxeHit : MonoBehaviour
 
         if (context.canceled)
         {
+            Audiomanager.Instance.StopCharge();
 
             if (hold >= midChargeTime)
             {
@@ -127,7 +135,6 @@ public class PickaxeHit : MonoBehaviour
             if (state == State.Charging)
             {
                 state = State.Swinging;
-                Debug.Log("Tila: " + state);
             }
         }
     }
@@ -147,11 +154,10 @@ public class PickaxeHit : MonoBehaviour
 
         if (rock == null)
         {
-            Debug.Log("Osutulta objektilta puuttuu Rock-skripti");
             return;
         }
 
-        rock.TakeDamage(damage);
+        rock.TakeDamage(damage * GetComponent<PickaxeUpgrade>().Multiplier);
     }
 }
 
