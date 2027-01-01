@@ -96,6 +96,7 @@ public class SellNpc : MonoBehaviour
 
     public void Confirm()
     {
+        Audiomanager.Instance.PlaySell();
         int total = 0;
         foreach (SellRow row in rows)
         {

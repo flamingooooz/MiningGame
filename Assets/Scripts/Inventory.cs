@@ -11,6 +11,7 @@ public class OreSlot
     public int price;
     public int amount;
     public TMP_Text text;
+  
 }
 
 public class Inventory : MonoBehaviour
@@ -20,6 +21,7 @@ public class Inventory : MonoBehaviour
     public OreSlot[] ores;
     public TMP_Text moneyText;
     private int money;
+    public int Money => money;
 
     private void Awake()
     {
@@ -69,4 +71,13 @@ public class Inventory : MonoBehaviour
         }
         moneyText.text = "Money: " + money;
     }
+
+    public bool TrySpend(int cost)
+    {
+        if (money < cost) return false;
+        money -= cost;
+        UpdateUI();
+        return true;
+    }
+
 }
